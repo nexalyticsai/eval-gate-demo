@@ -29,6 +29,7 @@ eval-gate-demo/
 ├── test_eval_gate.py         # Pytest suite (4 deterministic test cases)
 ├── .github/workflows/ci.yml  # Automated GitHub Actions test runner
 └── README.md
+```
 
 ## Post-Call & Crash-Safe Extensions
 - `post_call_hook.py`: Synchronous `verify(result, context)` hook that returns `ESCALATE` (`committed: False`) on mismatch instead of silent commit.
