@@ -25,9 +25,16 @@ Minimal deterministic pre-execution guardrail & schema validation demo for **Nex
 
 ```text
 eval-gate-demo/
-├── eval_gate.py              # Deterministic pre-execution guardrail function
-├── test_eval_gate.py         # Pytest suite (4 deterministic test cases)
-├── .github/workflows/ci.yml  # Automated GitHub Actions test runner
+├── .github/workflows/             # Automated GitHub Actions CI runner
+├── eval_gate.py                   # Deterministic pre-execution guardrail
+├── post_call_hook.py              # Synchronous post-call verification hook
+├── idempotency_ledger.py          # Crash-safe PENDING -> COMMITTED ledger
+├── dataranger_adapter.py          # Optional control-total verification adapter
+├── test_eval_gate.py              # Pre-execution guardrail test suite
+├── test_post_call_hook.py         # Reconciliation & escalation tests
+├── test_dataranger_adapter.py     # Control-total adapter tests
+├── test_ocsf_replay_vectors.py    # OCSF replay vector tests
+├── LICENSE                        # MIT License
 └── README.md
 ```
 
@@ -38,23 +45,26 @@ eval-gate-demo/
 
 ### Example: verify a tool call's output against source control totals
 
-```python
-from dataranger_adapter import dataranger_verify
+```from dataranger_adapter import dataranger_verify
 from post_call_hook import run_with_reconciliation
 
 context = {
     "expected": {
-        "manifest_file": "control_totals.csv",   # recorded before the call
-        "source": "payments source system",      # where the totals came from
+        "manifest_file": "control_totals.csv",      # recorded before the call
+        "source": "payments source system",         # where the totals came from
         "ref_file": "customers.csv",
-        "columns": {"key": "payment_id", "date": "booking_date",
-                    "segment": "channel", "amount": "amount",
-                    "reference": "customer_id"},
+        "columns": {
+            "key": "payment_id",
+            "date": "booking_date",
+            "segment": "channel",
+            "amount": "amount",
+            "reference": "customer_id",
+        },
     }
 }
 
 outcome = run_with_reconciliation(execute_fn, dataranger_verify, payload, context)
-# outcome["status"] is "COMMITTED", or "ESCALATE" with a reason and evidence
+# outcome["status"] is "COMMITTED", or "ESCALATE" with reason and evidence
 ```
 
-Record the control totals before the call, from a place the tool call cannot write to. If the agent can rebuild them from its own output, the comparison passes on damaged data. Missing expected values escalate.
+Record control totals before the call in a location the tool call cannot write to. If the agent can regenerate them from its own output, the comparison will pass on damaged data. Missing expected values trigger an escalation.
