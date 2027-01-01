@@ -21,6 +21,15 @@ Minimal deterministic pre-execution guardrail & schema validation demo for **Nex
 
 ---
 
+## Quickstart
+
+```bash
+git clone https://github.com/nexalyticsai/eval-gate-demo.git
+cd eval-gate-demo
+pytest -v
+
+
+```
 ## Project Structure
 
 ```text
